@@ -25,6 +25,9 @@ uintptr_t image() noexcept; // the hooked game image, 0 without one
 void set_mark_look(bool enabled) noexcept;
 const char* last_rejection() noexcept;
 bool pause_menu_open() noexcept; // why motion was last withheld
+// The pause menu is open. The game moves its camera every frame and stops doing so there (seen in
+// play); the pause flags alone were never seen set.
+bool game_stopped() noexcept;
 uint64_t camera_calls() noexcept;      // look updates the game made, active or not
 // Add integrated angular displacement. Positive yaw/pitch are positive RAGE
 // heading/pitch. Timestamp is steady_clock::now().time_since_epoch() in ns.

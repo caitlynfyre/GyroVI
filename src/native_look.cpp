@@ -72,7 +72,7 @@ thread_local struct CallStack {
 std::atomic<uintptr_t> image_base{};
 std::atomic<bool> hook_installed{}, enabled{}, scale_zoom{true}, mark_look{true};
 std::atomic<const char*> last_reject{"none"};
-std::atomic<uint64_t> look_calls{};
+std::atomic<uint64_t> look_calls{}, last_look_ms{};
 std::atomic<double> delay_ns{26e6};
 std::atomic<float> zoom_limit{1.0f}, seen_scale{1.0f};
 void reject(const char* why) noexcept { last_reject.store(why, std::memory_order_relaxed); }
@@ -262,6 +262,7 @@ void returned(uint64_t, uint64_t* return_slot) noexcept {
 
 void entered(Regs* regs) noexcept {
     look_calls.fetch_add(1, std::memory_order_relaxed);
+    last_look_ms.store(GetTickCount64(), std::memory_order_relaxed);
     if (!enabled.load(std::memory_order_acquire) || !pointer_ok(regs->rcx) ||
         calls.depth == calls.frames.size()) return;
     calls.frames[calls.depth++] = {regs->ret, static_cast<uintptr_t>(regs->rcx)};
@@ -408,6 +409,9 @@ bool pause_menu_open() noexcept {
     if (!base) return false;
     for (auto rva : {kFrontend, kUserPause, kMenuPause}) { uint8_t flag = 0; if (read(base + rva, flag) && flag) return true; }
     return false;
+}
+bool game_stopped() noexcept {
+    return pause_menu_open() || GetTickCount64() - last_look_ms.load(std::memory_order_relaxed) > 400;
 }
 const char* last_rejection() noexcept { return last_reject.load(std::memory_order_relaxed); }
 uintptr_t image() noexcept { return image_base.load(std::memory_order_acquire); }

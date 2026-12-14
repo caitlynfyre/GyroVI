@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdio>
 #include <cstring>
 #include <filesystem>
 namespace gyro {
@@ -59,17 +60,30 @@ constexpr Colour white{1, 1, 1, 1}, light{.93f, .95f, .97f, 1}, grey{.62f, .67f,
 }
 int32_t VISE_CALL Ui::select(void* p, vise_handle_t) {
     auto& s = *static_cast<Ui*>(p);
+    // VISE goes on calling our row "selected" after the pause menu is gone, and other menus of the
+    // game (food in a cupboard or fridge) send their A the same way. That A is the game's.
+    if (s.in_pause_menu && !s.in_pause_menu()) {
+        if (s.refused_logged++ < 20) s.note("A pressed in another game menu: left to the game");
+        return 0;
+    }
     if (!s.host || s.host->set_pause_page_active(s.host->ctx, s.pause, 1) != VISE_OK) return 0;
     s.awaiting_release = true; // the A press that opened the page is not a menu press
     s.live = false;
     s.page = true;
+    s.note("opened from the pause menu");
     return 1;
 }
 int32_t VISE_CALL Ui::command(void* p, vise_handle_t, const vise_pause_command_v1* c) {
     auto& s = *static_cast<Ui*>(p);
     if (!s.page) return 0;
-    if (c && c->kind != VISE_PAUSE_CMD_ACCEPT) s.back_command = true;
+    // Moving, changing page and going back all arrive here as "unknown". Keep them from the menu
+    // behind the page; what was pressed is read from the controller and the keyboard in tick.
+    if (c && s.commands_logged < 12) { ++s.commands_logged; char t[64]; std::snprintf(t, sizeof(t), "pause page command kind=%u event=%llX", c->kind, (unsigned long long)c->event_rva); s.note(t); }
     return 1;
+}
+void Ui::note(const std::string& text) {
+    const std::string line = "[gyro-aim] " + text;
+    if (host && host->log) host->log(host->ctx, VISE_LOG_INFO, view(line.c_str()));
 }
 void VISE_CALL Ui::keyboard(void* p, uint32_t vk, int32_t down, uint32_t modifiers) {
     if (modifiers & VISE_KEY_MOD_REPEAT) return;
@@ -134,8 +148,20 @@ void Ui::tick(const Controls& c, Settings& cfg, Readout now_shown, const std::fu
     if (edge) { repeat_at = now + 350; held_since = now; }
     else if ((current & repeats) && now >= repeat_at) { edge = current & repeats; repeat_at = now + (now - held_since > 1500 ? 30 : 60); }
     if (closing) closing = now < closing_until && !open() ? closing & current : 0;
-    if (awaiting_release) { if (!current) awaiting_release = false; back_command = false; return; }
-    if (back_command.exchange(false)) edge |= Back;
+    if (page && in_pause_menu && !in_pause_menu()) { // the game goes on: the page has no menu under it
+        page = false; awaiting_release = leaving = false;
+        host->set_pause_page_active(host->ctx, pause, 0);
+        note("page closed: the game goes on");
+        action(Action::closed);
+        return;
+    }
+    if (leaving) { // the page stays until B is up, so that the pause menu never sees that B
+        if ((current & Back) && now < leaving_until) return;
+        leaving = false;
+        close(); hand_back(current, now); action(Action::closed);
+        return;
+    }
+    if (awaiting_release) { if (!current) awaiting_release = false; return; }
     if ((edge & Toggle) && !page) { live = !live; if (!live) { hand_back(current, now); action(Action::closed); } return; }
     if (!open()) return;
     if (!readout.prompt.empty()) { // one thing at a time
@@ -143,6 +169,7 @@ void Ui::tick(const Controls& c, Settings& cfg, Readout now_shown, const std::fu
         else if (edge & Back) action(Action::setup_cancel);
         return;
     }
+    if ((edge & Back) && page) { leaving = true; leaving_until = now + 500; return; }
     if (edge & Back) { close(); hand_back(current, now); action(Action::closed); return; }
     const auto& rows = tabs()[tab].rows;
     const int n = int(rows.size()), row = rows[selected];

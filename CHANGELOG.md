@@ -1,5 +1,11 @@
 # Changes
 
+## 0.4.1
+
+- Fixed: choosing food in a cupboard or fridge could open the Gyro Aim menu. VISE still counted the pause menu entry as selected.
+- Fixed: on the pause menu page, moving down (or any other direction) closed the page.
+- The log now says how the menu was opened, and which GyroVI version runs.
+
 ## 0.4.0
 
 - New controllers: DualSense, DualSense Edge, DualShock 4, and Switch Pro, Joy-Con and others through SDL. Not tried on real ones yet: please report.

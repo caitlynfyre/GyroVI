@@ -249,10 +249,11 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* h, vise_plugin_info_v1* info) {
         const bool hooked = native_look::install(uintptr_t(image.base_address), image.image_size, image.coff_timestamp, reason);
         s->log(hooked ? VISE_LOG_INFO : VISE_LOG_ERROR, reason);
         if (!hooked) return VISE_ERR_NOT_SUPPORTED;
-        s->log(VISE_LOG_INFO, s->ui.start(h));
+        s->ui.in_pause_menu = native_look::game_stopped;
+        s->log(VISE_LOG_INFO, "GyroVI " GYRO_VERSION ", " + s->ui.start(h));
         if (!s->hardware.start([p = s.get()](const Sample& m) { p->sample(m); })) return VISE_ERR_UNAVAILABLE;
         if (const auto rc = h->register_tick(h->ctx, tick, s.get(), &s->tick); rc != VISE_OK) return rc;
-        vise::fill_info(info, "gyro-aim", "0.4.0", "caitlynfyre");
+        vise::fill_info(info, "gyro-aim", GYRO_VERSION, "caitlynfyre");
         session = std::move(s);
         return VISE_OK;
     } catch (...) {
