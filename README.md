@@ -28,7 +28,7 @@ Xbox controllers have no gyro. Most other controllers send no gyro in their Xbox
 
 ## Install
 
-You need GTA VI 1.0.2.1 and [VISE](https://github.com/letilav0/vise) already working.
+You need GTA VI 1.0.2.1 on Windows and [VISE](https://github.com/letilav0/vise) **0.5.0 or newer** already working. Older VISE versions do not load the mod.
 
 1. Close the game.
 2. Download the zip from [Releases](https://github.com/caitlynfyre/GyroVI/releases).
@@ -36,6 +36,16 @@ You need GTA VI 1.0.2.1 and [VISE](https://github.com/letilav0/vise) already wor
 4. Start the game, press **F3**, go to **SETUP** and choose **Quick Setup**.
 
 To update, replace `gyro-aim.asi`. Your settings are in `gyro-aim.ini` next to it and are kept. To remove the mod, delete both files.
+
+### Which builds?
+
+Any Windows build that runs game version 1.0.2.1 with VISE 0.5.0 or newer.
+
+| Build | Status |
+| --- | --- |
+| VODKA 0.7.0 | Played with |
+| LarpCity (Larp), CNF-Larp, GIMZZY, Darner | Should work: their camera code was compared and fits. Not played yet. |
+| Others | Not checked. If the build is not supported, the mod stays off and says why in `vise.log`. |
 
 ### Quick Setup
 
@@ -78,7 +88,16 @@ Start with **Sensitivity** on the SPEED page.
 | Feels uneven | SMOOTH > Smooth Camera on High. A frame rate cap your PC can hold helps more than a high one. |
 | G7 Pro disconnects for a few seconds at the start | Normal: it changes to the mode that sends gyro. |
 
-`vise.log` says what the mod sees, in the lines with `[gyro-aim]`.
+### Report a problem
+
+The mod writes what it sees to `vise.log`, in the folder with `vise_core.dll`. The file starts again with every game start, so:
+
+1. Play until the problem happens, then close the game.
+2. Copy `vise.log` before you start the game again.
+3. [Open an issue](https://github.com/caitlynfyre/GyroVI/issues/new) and attach it, with `plugins\gyro-aim.ini`.
+4. Write down your GyroVI version, build (VODKA, Larp...), VISE version, controller, and cable, Bluetooth or receiver.
+
+The log covers all your VISE mods and contains folder paths, which can include your Windows user name. Look through it before you post it.
 
 ## Build it yourself
 
