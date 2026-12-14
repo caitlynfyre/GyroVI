@@ -1,5 +1,10 @@
 # Changes
 
+## 0.4.2
+
+- Aiming after a lock is no longer slow. The game zooms in when it locks on, and the gyro slowed down with that zoom. Now it keeps its full speed once you broke free. Long scopes still slow down.
+- New on the LOCK-ON page: Slow Down After Lock-On (On brings the old behaviour back), Speed After Lock-On, and Up / Down After Lock-On to reach the legs or the head faster.
+
 ## 0.4.1
 
 - Fixed: choosing food in a cupboard or fridge could open the Gyro Aim menu. VISE still counted the pause menu entry as selected.

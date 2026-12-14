@@ -34,6 +34,7 @@ GameState Gameplay::read(bool aim_trigger) {
     s.suspension = "Ready";
     return s;
 }
+float Gameplay::camera_pitch() { return inv.try_call<float>(vise::natives::CAMERA::GET_GAMEPLAY_CAM_RELATIVE_PITCH).value_or(0.f); }
 void Gameplay::block(const std::vector<BlockedAction>& actions) {
     for (auto& a : actions) inv.invoke_void(vise::natives::PAD::DISABLE_CONTROL_ACTION, int32_t(0), a.hash, a.related);
 }

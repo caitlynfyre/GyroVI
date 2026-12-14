@@ -14,6 +14,7 @@ class Gameplay {
 public:
     explicit Gameplay(const vise_host_api_v1* h) : inv(h), host(h) {}
     GameState read(bool aim_trigger);
+    float camera_pitch(); // against the player, as the game reports it (the unit is not confirmed)
     void block(const std::vector<BlockedAction>&); // for this frame
     // The game's own temporary override, never stored in the player's settings.
     bool set_targeting_mode(int mode);

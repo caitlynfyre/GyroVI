@@ -17,7 +17,7 @@ const std::vector<Tab>& tabs() {
         {"SPEED", {Mode, Overall, Horizontal, Vertical, Ads, Scope, ZoomScaling, Firing, Fpp, Tpp, Vehicle}},
         {"MOTION", {Sideways, RollStrength, TurnStrength, InvertX, InvertRoll, InvertY, Ratchet}},
         {"SMOOTH", {Smoothness, Tremor, MotionThreshold, Smoothing, Acceleration, AccelThreshold}},
-        {"LOCK-ON", {LockOn, LockTurn, TriggerThreshold}},
+        {"LOCK-ON", {LockOn, LockTurn, AfterLockZoom, AfterLockSpeed, AfterLockVertical, TriggerThreshold}},
         {"SETUP", {setup_row, calibrate_row, G7Raw, defaults_row}},
     };
     return all;

@@ -55,6 +55,9 @@ struct Session {
     Angles last_turn;
     uint64_t activations = 0, locks = 0, breaks = 0, previous_sample = 0;
     LockBreak lock_break;
+    float speed_left = 1; // what the zoom leaves of the speed
+    // Up and down after breaking free: what the hand did, what was sent, what the camera did.
+    struct After { bool on = false; double hand = 0, sent = 0; float from = 0, to = 0, zoom = 1; uint64_t at = 0; int lines = 0; } after;
     double sent_yaw = 0, sent_pitch = 0; // since the current aim began, radians
     bool was_active = false;
     uint64_t aim_at = 0, aim_updates = 0, aim_withheld = 0;
@@ -123,6 +126,12 @@ struct Session {
         const double k = settings[game.first_person ? Fpp : Tpp] * (aiming ? settings[Ads] : 1) * (aiming && game.magnification >= 2 ? settings[Scope] : 1)
             * (game.firing ? settings[Firing] : 1) * (game.vehicle ? settings[Vehicle] : 1);
         last_turn = {turn.yaw * k, turn.pitch * k};
+        if (free_aim) {
+            last_turn.yaw *= settings[AfterLockSpeed];
+            last_turn.pitch *= settings[AfterLockSpeed] * settings[AfterLockVertical];
+            after.hand += motion.pitch_rate() * dt;
+            after.sent += last_turn.pitch * 57.29578 * (int(settings[ZoomScaling]) == 2 ? speed_left : 1);
+        }
         sent_yaw += std::abs(last_turn.yaw);
         sent_pitch += std::abs(last_turn.pitch);
         native_look::submit(last_turn.yaw, last_turn.pitch, measured);
@@ -146,6 +155,18 @@ struct Session {
             }
         }
     }
+    void follow_after_lock(uint64_t now, const GameState& state) {
+        if (free_aim) {
+            const float pitch = gameplay.camera_pitch();
+            if (!after.on) { const int lines = after.lines; after = {}; after.lines = lines; after.on = true; after.from = pitch; after.at = now; }
+            after.to = pitch;
+            after.zoom = std::max(after.zoom, state.magnification);
+        } else if (after.on) {
+            after.on = false;
+            if (after.lines++ < 200) log(VISE_LOG_INFO, format("after lock %.1fs up/down: controller %.1f deg, sent %.1f deg, camera pitch %+.3f (game units), zoom up to %.2f, slow=%d speed=%.2f vertical=%.2f",
+                (now - after.at) * 1e-9, after.hand, after.sent, after.to - after.from, after.zoom, int(settings[AfterLockZoom]), settings[AfterLockSpeed], settings[AfterLockVertical]));
+        }
+    }
     void update() {
         const auto hs = hardware.status();
         const auto c = hardware.controls(now_ns());
@@ -159,7 +180,8 @@ struct Session {
             game_at = now;
             drive_lock(is_aiming(c.left_trigger));
             const int zoom = int(settings[ZoomScaling]);
-            native_look::set_zoom_limit(zoom == 2 ? std::min(1.f, 1 / state.magnification) : 10.f);
+            native_look::set_zoom_limit(zoom == 2 ? (speed_left = zoom_speed(state.magnification, free_aim && settings[AfterLockZoom] == 0)) : 10.f);
+            follow_after_lock(now, state);
             if (hs.generation != generation) { generation = hs.generation; motion.reset(); native_look::clear(); }
             if (!hs.has_gyro) { active = false; native_look::set_enabled(false); }
             // One line for each aim, so a play log shows every step from LT to the camera.

@@ -75,6 +75,9 @@ int main() {
       check(!shaky, "hand shake keeps the lock");
       check(run(.25, 20, true, false) && l.wants_free_aim(), "a deliberate turn opens it");
       check(!run(.1, 20, true, true) && !l.wants_free_aim(), "gyro flows in free aim");
+      check(std::abs(zoom_speed(1.87f, false) - 1 / 1.87f) < 1e-5 && zoom_speed(.9f, false) == 1, "before a lock the zoom slows as before");
+      check(zoom_speed(1.87f, true) == 1 && zoom_speed(2.54f, true) == 1, "after a lock the aiming zoom costs no speed");
+      check(std::abs(zoom_speed(6.6f, true) - 1 / 6.6f) < 1e-5 && zoom_speed(4, true) < 1 && zoom_speed(4, true) > zoom_speed(5, true), "long scopes stay slow, without a jump");
       l.update(false, true, false, 0, 0, .016, 2.5); check(run(.1, 20, true, false) && !l.wants_free_aim(), "the next LT locks again"); }
     { // Camera smoothness at recorded frame times (21-29 fps, uneven), a steady 60 deg/s turn.
       // Speed of every camera step against the time the game moved everything else in that frame.

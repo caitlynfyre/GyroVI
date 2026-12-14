@@ -1,6 +1,15 @@
 #pragma once
+#include <algorithm>
 #include <cmath>
 namespace gyro {
+// How much of the speed the automatic zoom setting leaves. full: after breaking free, the zoom that
+// comes with the lock (up to 3x) costs nothing; from there to 5x it returns to the normal scope speed.
+inline float zoom_speed(float magnification, bool full) {
+    const float normal = std::min(1.f, 1 / std::max(magnification, 0.01f));
+    if (!full) return normal;
+    const float part = std::clamp((magnification - 3) / 2, 0.f, 1.f);
+    return 1 + (normal - 1) * part;
+}
 // Lock-on stays the game's. While a target is locked the gyro waits; a deliberate turn of the
 // controller asks the plugin to switch the game to free aim until aiming ends.
 class LockBreak {

@@ -7,7 +7,7 @@ namespace gyro {
 enum Setting { Mode, Overall, Horizontal, Vertical, Ads, Scope, ZoomScaling, Firing, Fpp, Tpp, Vehicle,
     Sideways, RollStrength, TurnStrength, InvertX, InvertRoll, InvertY,
     Smoothness, Tremor, MotionThreshold, Smoothing, Acceleration, AccelThreshold,
-    LockOn, LockTurn, TriggerThreshold, Ratchet, G7Raw, SettingCount };
+    LockOn, LockTurn, AfterLockZoom, AfterLockSpeed, AfterLockVertical, TriggerThreshold, Ratchet, G7Raw, SettingCount };
 struct SettingSpec { const char* key; const char* label; float initial, low, high, step; const char* choices; const char* help; };
 inline constexpr std::array<SettingSpec, SettingCount> specs{{
  {"mode","Gyro",1,0,2,1,"Off|While Aiming|Always On","When moving the controller moves the camera."},
@@ -35,6 +35,9 @@ inline constexpr std::array<SettingSpec, SettingCount> specs{{
  {"accel_threshold_dps","Acceleration Speed",90,5,360,5,nullptr,"Movement speed at which acceleration is full."},
  {"lock_on","On A Locked Target",0,0,2,1,"Break Free|Blend|Off","Break Free: lock on as usual, then move the controller to aim freely from there."},
  {"lock_turn","Break Free After",2.5f,0.5f,15,0.5f,nullptr,"Degrees you move the controller before the lock lets go."},
+ {"after_lock_slow","Slow Down After Lock-On",0,0,1,1,"Off|On","The game zooms in when it locks on, and the gyro slows down with it. Off: full speed once you broke free. Long scopes still slow down."},
+ {"after_lock_speed","Speed After Lock-On",1,0.05f,5,0.05f,nullptr,"Multiplier after you broke free from a lock, until you let go of LT."},
+ {"after_lock_vertical","Up / Down After Lock-On",1,0.05f,5,0.05f,nullptr,"Extra multiplier for up and down only, to reach the legs or the head faster."},
  {"trigger_threshold","LT Start Point",0.1f,0.02f,0.95f,0.02f,nullptr,"How far LT goes down before gyro starts."},
  {"ratchet_button","Hold To Reposition",0,0,8,1,"None|Share|R3|L3|L4|R4|L5|R5|Touchpad","Hold this to move your hands without aiming."},
  {"g7_motion_mode","G7 Pro Motion Mode",1,0,1,1,"Off|On","GameSir G7 Pro only: switches the controller to the mode that sends gyro."}

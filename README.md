@@ -7,7 +7,7 @@ It is a plugin for the [VISE](https://github.com/letilav0/vise) mod loader.
 ![The menu](docs/menu.png)
 
 - Roll the controller, turn it, or do both, as in mobile shooters
-- Works with lock-on: lock as usual, then move the controller to break free and aim where you want
+- Works with lock-on: lock as usual, then move the controller to break free and aim where you want, at full speed
 - Scopes slow down by themselves, so a target takes the same hand movement in any zoom
 - Smooth at low and uneven frame rates
 - Everything can be changed in the game, with the controller
