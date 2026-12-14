@@ -1,0 +1,24 @@
+# Changes
+
+## 0.4.0
+
+- New controllers: DualSense, DualSense Edge, DualShock 4, and Switch Pro, Joy-Con and others through SDL. Not tried on real ones yet: please report.
+- Quick Setup: three short steps teach the mod your controller and the motion you like.
+- The controller you use is the one that aims. Drift is learned for each one.
+- The touchpad can be used for Hold To Reposition.
+
+## 0.3.1
+
+- Fixed: after using the menu, the game could lose its buttons (jump, attack, weapon wheel, pause menu).
+- Fixed: button pictures flickering between keyboard and controller after the controller reconnected.
+- The game's pause menu now closes the F3 menu.
+
+## 0.3.0
+
+- Smooth camera at uneven frame rates, calmer hand shake.
+- Roll and turn, together or one of them.
+- New menu. The controller works in it.
+
+## 0.2.1
+
+- First version that aims in the game: lock-on with break free, scopes, GameSir G7 Pro.
