@@ -1,5 +1,5 @@
 # GyroVI
-
+(Fluxer: caitenfyre)
 Real gyro aiming for GTA VI on PC. Hold LT / L2 and move the controller to aim. The gyro moves the camera directly: it does not pretend to be a stick or a mouse, so your sticks, buttons, rumble and button pictures stay as they are.
 
 It is a plugin for the [VISE](https://github.com/letilav0/vise) mod loader.
