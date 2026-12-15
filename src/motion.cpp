@@ -102,4 +102,8 @@ bool mode_active(const Settings& c, bool safe, bool aiming, bool ratchet) {
     const int mode = int(c[Mode]);
     return mode == 2 || (mode == 1 && aiming);
 }
+Purpose purpose(const Settings& c, bool safe, bool aiming, bool ratchet, bool phone, bool vehicle, bool first_person) {
+    const float speed = phone ? c[Phone] : c[first_person ? Fpp : Tpp] * (vehicle ? c[Vehicle] : 1);
+    return {aiming && !phone, speed > 0 && mode_active(c, safe, aiming || phone, ratchet), speed};
+}
 }

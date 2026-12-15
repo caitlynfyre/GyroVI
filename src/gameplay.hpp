@@ -1,9 +1,10 @@
 #pragma once
 #include "controls.hpp"
+#include "motion.hpp"
 #include <vise_game.hpp>
 namespace gyro {
 struct GameState {
-    bool safe = false, aiming = false, first_person = false, firing = false, vehicle = false, locked_on = false, raw_target = false;
+    bool safe = false, aiming = false, first_person = false, firing = false, vehicle = false, phone = false, locked_on = false, raw_target = false;
     float magnification = 1; // against the last view without aiming
     const char* suspension = "Waiting for the game";
 };

@@ -18,6 +18,7 @@ const std::vector<Tab>& tabs() {
         {"MOTION", {Sideways, RollStrength, TurnStrength, InvertX, InvertRoll, InvertY, Ratchet}},
         {"SMOOTH", {Smoothness, Tremor, MotionThreshold, Smoothing, Acceleration, AccelThreshold}},
         {"LOCK-ON", {LockOn, LockTurn, AfterLockZoom, AfterLockSpeed, AfterLockVertical, TriggerThreshold}},
+        {"PHONE", {Phone, SteadyButton, SteadyStyle}},
         {"SETUP", {setup_row, calibrate_row, G7Raw, defaults_row}},
     };
     return all;

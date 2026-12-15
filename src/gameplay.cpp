@@ -14,6 +14,8 @@ GameState Gameplay::read(bool aim_trigger) {
     s.first_person = first_person_aim || is(CAMERA::IS_FIRST_PERSON_CAMERA_ACTIVE, false, false, true);
     s.aiming = first_person_aim || is(CAMERA::IS_AIM_CAM_ACTIVE) || is(PLAYER::IS_PLAYER_FREE_AIMING, 0);
     s.vehicle = ped.valid() && is(PED::IS_PED_IN_ANY_VEHICLE, ped, false, false, false);
+    auto number = [&](uint64_t hash) { return inv.try_call<int32_t>(hash, ped).value_or(-1); };
+    s.phone = ped.valid() && phone_camera(number(MOBILE::_GET_MOBILE_PHONE_STATE_FOR_PED), number(MOBILE::_GET_PLAYER_MOBILE_PHONE_MODE));
     s.firing = ped.valid() && is(PED::IS_PED_SHOOTING, ped);
     // In free aim the same native reports whatever is under the reticle, which is not a lock.
     s.raw_target = is(PLAYER::IS_PLAYER_TARGETTING_ANYTHING, 0);
@@ -22,7 +24,7 @@ GameState Gameplay::read(bool aim_trigger) {
     const float fov = inv.try_call<float>(CAMERA::GET_GAMEPLAY_CAM_FOV).value_or(0.f);
     if (fov > 1 && fov < 130) {
         constexpr float half = 3.14159265f / 360;
-        if (!s.aiming && !aim_trigger) hip_fov = fov;
+        if (!s.aiming && !aim_trigger && !s.phone) hip_fov = fov;
         if (hip_fov > 0) s.magnification = std::clamp(std::tan(hip_fov * half) / std::tan(fov * half), 0.5f, 40.f);
     }
     // PLAYER::IS_PLAYER_CONTROL_ON answers false all the time in 1.0.2.1: never gate on it.

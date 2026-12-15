@@ -59,7 +59,9 @@ struct Session {
     // Up and down after breaking free: what the hand did, what was sent, what the camera did.
     struct After { bool on = false; double hand = 0, sent = 0; float from = 0, to = 0, zoom = 1; uint64_t at = 0; int lines = 0; } after;
     double sent_yaw = 0, sent_pitch = 0; // since the current aim began, radians
-    bool was_active = false;
+    Freeze freeze;
+    bool frozen = false;
+    bool was_active = false, phone_aim = false, was_phone = false;
     uint64_t aim_at = 0, aim_updates = 0, aim_withheld = 0;
     int aim_lines = 0;
     native_look::FrameStats frames;
@@ -92,6 +94,10 @@ struct Session {
         const bool held[]{false, c.share, c.right_stick, c.left_stick, c.l4, c.r4, c.l5, c.r5, c.touchpad};
         return held[choice];
     }
+    static bool freeze_down(int choice, const Controls& c) {
+        const bool held[]{false, c.left_trigger > 0.3f, c.left_stick, c.right_stick, c.touchpad, c.share};
+        return held[choice];
+    }
     // LT is the brake in a vehicle, so there only the game's own aiming state counts.
     bool is_aiming(float trigger) const { return game.aiming || (!game.vehicle && trigger >= settings[TriggerThreshold]); }
     void sample(const Sample& s) {
@@ -107,13 +113,14 @@ struct Session {
         const uint64_t measured = clock.stamp(s.timestamp_ns, s.sensor_ns, s.period_ns);
         const MotionSample m{measured, {s.gyro[0], s.gyro[1], s.gyro[2]}, {s.accel[0], s.accel[1], s.accel[2]}, s.accel_valid};
         const auto turn = motion.process(m, settings, !active);
-        const bool aiming = is_aiming(s.controls.left_trigger);
+        const bool trigger_aim = is_aiming(s.controls.left_trigger);
         const double dt = std::clamp((s.timestamp_ns - previous_sample) * 1e-9, 0., 0.05);
         previous_sample = s.timestamp_ns;
         if (setup.running() && setup.sample(motion.calibrating(), motion.pitch_rate(), motion.turn_rate(), motion.roll_rate(), dt, settings)) dirty = true;
         const bool safe = game.safe && !setup.running() && !ui.paused_page() && s.timestamp_ns - game_at < 500'000'000 && !motion.calibrating()
-            && !(game.vehicle && settings[Vehicle] == 0) && !(game.locked_on && int(settings[LockOn]) == 2);
-        const bool now_active = mode_active(settings, safe, aiming, ratchet(int(settings[Ratchet]), s.controls));
+            && !(game.locked_on && int(settings[LockOn]) == 2);
+        frozen = freeze.update(game.phone, freeze_down(int(settings[SteadyButton]), s.controls), settings[SteadyStyle] != 0);
+        const auto [aiming, now_active, speed] = purpose(settings, safe, trigger_aim, ratchet(int(settings[Ratchet]), s.controls) || frozen, game.phone, game.vehicle, game.first_person);
         if (now_active && !active) ++activations;
         active = now_active;
         waiting = lock_break.update(active && aiming, game.locked_on, free_aim, motion.yaw_rate(), motion.pitch_rate(), dt, settings[LockTurn])
@@ -123,8 +130,8 @@ struct Session {
         last_turn = {};
         if (!active) return;
         if (waiting) { native_look::submit(0, 0, measured); return; } // the hand moved, the camera must not
-        const double k = settings[game.first_person ? Fpp : Tpp] * (aiming ? settings[Ads] : 1) * (aiming && game.magnification >= 2 ? settings[Scope] : 1)
-            * (game.firing ? settings[Firing] : 1) * (game.vehicle ? settings[Vehicle] : 1);
+        const double k = speed * (aiming ? settings[Ads] : 1) * (aiming && game.magnification >= 2 ? settings[Scope] : 1)
+            * (game.firing ? settings[Firing] : 1);
         last_turn = {turn.yaw * k, turn.pitch * k};
         if (free_aim) {
             last_turn.yaw *= settings[AfterLockSpeed];
@@ -176,6 +183,7 @@ struct Session {
         {
             std::lock_guard lock(mutex);
             if (state.locked_on && !game.locked_on) ++locks;
+            if (state.phone != was_phone) { was_phone = state.phone; log(VISE_LOG_INFO, state.phone ? "phone camera opened" : "phone camera closed"); }
             game = state;
             game_at = now;
             drive_lock(is_aiming(c.left_trigger));
@@ -188,16 +196,16 @@ struct Session {
             if (active != was_active) {
                 was_active = active;
                 const auto updates = native_look::applied_count(), withheld = native_look::rejected_count();
-                if (active) { aim_at = now; aim_updates = updates; aim_withheld = withheld; sent_yaw = sent_pitch = 0; }
-                else if (aim_lines++ < 400) log(VISE_LOG_INFO, format("aim %.1fs: gyro sent yaw %.1f pitch %.1f deg, camera_updates=%llu withheld=%llu last='%s' breaks=%llu zoom=%.2f fp=%d vehicle=%d frames=%llu avg=%.1fms longest=%.0fms game_clock=%llu",
+                if (active) { phone_aim = state.phone; aim_at = now; aim_updates = updates; aim_withheld = withheld; sent_yaw = sent_pitch = 0; }
+                else if (aim_lines++ < 400) log(VISE_LOG_INFO, format("aim %.1fs: gyro sent yaw %.1f pitch %.1f deg, camera_updates=%llu withheld=%llu last='%s' breaks=%llu zoom=%.2f fp=%d vehicle=%d phone=%d frames=%llu avg=%.1fms longest=%.0fms game_clock=%llu",
                     (now - aim_at) * 1e-9, sent_yaw * 57.29578, sent_pitch * 57.29578, (unsigned long long)(updates - aim_updates), (unsigned long long)(withheld - aim_withheld),
-                    native_look::last_rejection(), (unsigned long long)breaks, state.magnification, state.first_person, state.vehicle,
+                    native_look::last_rejection(), (unsigned long long)breaks, state.magnification, state.first_person, state.vehicle, phone_aim,
                     (unsigned long long)frames.frames, frames.frames ? frames.sum_ms / frames.frames : 0, frames.longest_ms, (unsigned long long)frames.game_clock));
             }
             if (active) frames = native_look::frame_stats();
             if (setup.running() && !ui.open()) { setup.cancel(); motion.cancel_calibration(); }
             std::string headline = !hs.has_gyro ? hs.message : setup.running() ? "Quick Setup" : motion.calibrating() ? "Calibrating: keep the controller still"
-                : active ? (waiting ? "LOCKED ON: turn the controller to break free" : free_aim ? "AIMING (broke free from the lock)" : state.locked_on ? "AIMING (locked on)" : "AIMING") : !state.safe ? state.suspension
+                : active ? (waiting ? "LOCKED ON: turn the controller to break free" : free_aim ? "AIMING (broke free from the lock)" : state.phone ? "PHONE CAMERA" : state.locked_on ? "AIMING (locked on)" : "AIMING") : !state.safe ? state.suspension : state.phone && frozen ? "PHONE CAMERA: frozen"
                 : int(settings[Mode]) == 0 ? "Gyro is off" : int(settings[Mode]) == 1 ? "Ready: hold LT" : "Ready";
             Readout shown{headline, hs.has_gyro, active && !waiting, float(motion.yaw_rate()), float(motion.pitch_rate()), c.left_trigger, {}};
             if (ui.open()) {
