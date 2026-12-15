@@ -14,7 +14,8 @@ GameState Gameplay::read(bool aim_trigger) {
     s.first_person = first_person_aim || is(CAMERA::IS_FIRST_PERSON_CAMERA_ACTIVE, false, false, true);
     s.aiming = first_person_aim || is(CAMERA::IS_AIM_CAM_ACTIVE) || is(PLAYER::IS_PLAYER_FREE_AIMING, 0);
     s.vehicle = ped.valid() && is(PED::IS_PED_IN_ANY_VEHICLE, ped, false, false, false);
-    s.phone = ped.valid() && is(MOBILE::_IS_CELL_CAM_ACTIVE_FOR_PED, ped);
+    auto number = [&](uint64_t hash) { return inv.try_call<int32_t>(hash, ped).value_or(-1); };
+    s.phone = ped.valid() && phone_camera(number(MOBILE::_GET_MOBILE_PHONE_STATE_FOR_PED), number(MOBILE::_GET_PLAYER_MOBILE_PHONE_MODE));
     s.firing = ped.valid() && is(PED::IS_PED_SHOOTING, ped);
     // In free aim the same native reports whatever is under the reticle, which is not a lock.
     s.raw_target = is(PLAYER::IS_PLAYER_TARGETTING_ANYTHING, 0);
@@ -35,8 +36,6 @@ GameState Gameplay::read(bool aim_trigger) {
     s.suspension = "Ready";
     return s;
 }
-int Gameplay::phone_lens() { return inv.try_call<int32_t>(vise::natives::MOBILE::_GET_CELL_CAM_LENS_INDEX, vise::game::Player(host).ped_handle()).value_or(-1); }
-int Gameplay::phone_lenses() { return inv.try_call<int32_t>(vise::natives::MOBILE::_GET_CELL_CAM_NUM_LENSES, vise::game::Player(host).ped_handle()).value_or(-1); }
 float Gameplay::camera_pitch() { return inv.try_call<float>(vise::natives::CAMERA::GET_GAMEPLAY_CAM_RELATIVE_PITCH).value_or(0.f); }
 void Gameplay::block(const std::vector<BlockedAction>& actions) {
     for (auto& a : actions) inv.invoke_void(vise::natives::PAD::DISABLE_CONTROL_ACTION, int32_t(0), a.hash, a.related);

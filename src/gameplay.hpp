@@ -1,5 +1,6 @@
 #pragma once
 #include "controls.hpp"
+#include "motion.hpp"
 #include <vise_game.hpp>
 namespace gyro {
 struct GameState {
@@ -14,8 +15,6 @@ class Gameplay {
 public:
     explicit Gameplay(const vise_host_api_v1* h) : inv(h), host(h) {}
     GameState read(bool aim_trigger);
-    int phone_lens(); // -1 when the game does not say
-    int phone_lenses();
     float camera_pitch(); // against the player, as the game reports it (the unit is not confirmed)
     void block(const std::vector<BlockedAction>&); // for this frame
     // The game's own temporary override, never stored in the player's settings.

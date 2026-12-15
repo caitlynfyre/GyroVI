@@ -61,8 +61,6 @@ struct Session {
     double sent_yaw = 0, sent_pitch = 0; // since the current aim began, radians
     Freeze freeze;
     bool frozen = false;
-    uint64_t phone_log_at = 0, phone_calls = 0, phone_updates = 0;
-    int phone_lines = 0;
     bool was_active = false, phone_aim = false, was_phone = false;
     uint64_t aim_at = 0, aim_updates = 0, aim_withheld = 0;
     int aim_lines = 0;
@@ -193,13 +191,6 @@ struct Session {
             native_look::set_zoom_limit(zoom == 2 ? (speed_left = zoom_speed(state.magnification, free_aim && settings[AfterLockZoom] == 0)) : 10.f);
             follow_after_lock(now, state);
             if (hs.generation != generation) { generation = hs.generation; motion.reset(); native_look::clear(); }
-            // The phone's cameras, front and back: which of them read the look input at all.
-            if (state.phone && now - phone_log_at > 2'000'000'000ull && phone_lines < 300) {
-                const auto reads = native_look::camera_calls(), updates = native_look::applied_count();
-                if (phone_log_at) { ++phone_lines; log(VISE_LOG_INFO, format("phone camera: lens=%d of %d aim=%d fp=%d active=%d frozen=%d LT=%.2f look_reads=%llu moved=%llu last='%s'", gameplay.phone_lens(), gameplay.phone_lenses(), state.aiming, state.first_person, active, frozen, c.left_trigger,
-                    (unsigned long long)(reads - phone_calls), (unsigned long long)(updates - phone_updates), native_look::last_rejection())); }
-                phone_log_at = now; phone_calls = reads; phone_updates = updates;
-            } else if (!state.phone) phone_log_at = 0;
             if (!hs.has_gyro) { active = false; native_look::set_enabled(false); }
             // One line for each aim, so a play log shows every step from LT to the camera.
             if (active != was_active) {

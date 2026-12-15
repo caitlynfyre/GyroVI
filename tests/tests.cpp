@@ -66,6 +66,8 @@ int main() {
     { Freeze f; check(!f.update(false, true, true) && !f.update(true, true, true) && !f.update(true, false, true) && f.update(true, true, true) && f.update(true, false, true)
           && !f.update(true, true, true), "freeze: press on, press off, not by a button already down");
       check(f.update(true, true, false) && !f.update(true, false, false), "freeze: hold"); f.update(true, true, true); check(!f.update(false, false, true) && !f.update(true, false, true), "freeze ends with the camera"); }
+    check(phone_camera(13, 1) && phone_camera(14, 1), "the phone's cameras, back and front");
+    check(!phone_camera(9, 1) && !phone_camera(14, 2) && !phone_camera(-1, 1) && !phone_camera(-1, -1), "not the phone in the hand, a photo just taken or no phone");
     { // The phone's camera: without LT, at its own speed; LT there is not aiming. 0 turns it off.
       Settings c; c.set(Vehicle, 0); c.set(Fpp, 3);
       auto p = purpose(c, true, false, false, true, false, true); check(p.active && !p.aiming && p.speed == 1, "phone without LT");

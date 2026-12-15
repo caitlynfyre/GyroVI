@@ -54,6 +54,10 @@ public:
         return on;
     }
 };
+// Whether the phone's camera is up, from the phone's state and mode as seen in play: state 9 is the
+// phone in the hand, 13 the back camera, 14 the front one; mode 1 is the live picture, 2 comes after
+// a photo. _IS_CELL_CAM_ACTIVE_FOR_PED stayed false through all of it.
+constexpr bool phone_camera(int state, int mode) { return (state == 13 || state == 14) && mode == 1; }
 // What the gyro is for at this moment. The phone's camera needs no LT (there it is not aiming), and
 // its speed replaces those of the view and the vehicle.
 struct Purpose { bool aiming = false, active = false; float speed = 1; };
