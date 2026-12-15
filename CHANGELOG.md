@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Gyro in the phone's camera, without LT. New PHONE page: Phone Camera Speed (0 turns it off there).
+- A button that freezes the gyro for the picture: L2 / LT held by default, or L3, R3, the touchpad or Share; hold, or press on and off.
+
 ## 0.4.2
 
 - Aiming after a lock is no longer slow. The game zooms in when it locks on, and the gyro slowed down with that zoom. Now it keeps its full speed once you broke free. Long scopes still slow down.

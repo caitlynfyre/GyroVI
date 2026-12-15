@@ -42,4 +42,20 @@ public:
     Angles process(const MotionSample&, const Settings&, bool allow_drift = true);
 };
 bool mode_active(const Settings&, bool safe, bool aiming, bool ratcheting);
+// The button that keeps the phone's picture still.
+class Freeze {
+    bool was_down = false, on = false;
+public:
+    bool update(bool phone, bool down, bool press_style) {
+        if (!phone) { was_down = down; on = false; return false; } // held since before: not a press
+        if (!press_style) on = down;
+        else if (down && !was_down) on = !on;
+        was_down = down;
+        return on;
+    }
+};
+// What the gyro is for at this moment. The phone's camera needs no LT (there it is not aiming), and
+// its speed replaces those of the view and the vehicle.
+struct Purpose { bool aiming = false, active = false; float speed = 1; };
+Purpose purpose(const Settings&, bool safe, bool aiming, bool ratcheting, bool phone, bool vehicle, bool first_person);
 }

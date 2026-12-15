@@ -4,7 +4,7 @@
 #include <string>
 
 namespace gyro {
-enum Setting { Mode, Overall, Horizontal, Vertical, Ads, Scope, ZoomScaling, Firing, Fpp, Tpp, Vehicle,
+enum Setting { Mode, Overall, Horizontal, Vertical, Ads, Scope, ZoomScaling, Firing, Fpp, Tpp, Vehicle, Phone, SteadyButton, SteadyStyle,
     Sideways, RollStrength, TurnStrength, InvertX, InvertRoll, InvertY,
     Smoothness, Tremor, MotionThreshold, Smoothing, Acceleration, AccelThreshold,
     LockOn, LockTurn, AfterLockZoom, AfterLockSpeed, AfterLockVertical, TriggerThreshold, Ratchet, G7Raw, SettingCount };
@@ -21,6 +21,9 @@ inline constexpr std::array<SettingSpec, SettingCount> specs{{
  {"fpp","First Person Speed",1,0.05f,5,0.05f,nullptr,"Multiplier in first person."},
  {"tpp","Third Person Speed",1,0.05f,5,0.05f,nullptr,"Multiplier in third person."},
  {"vehicle","Vehicle Speed",1,0,5,0.05f,nullptr,"Multiplier in vehicles. 0 turns gyro off there."},
+ {"phone","Phone Camera Speed",1,0,5,0.05f,nullptr,"Multiplier in the phone's camera, where gyro works without LT. 0 turns gyro off there."},
+ {"steady_button","Phone: Freeze Button",1,0,5,1,"None|L2 / LT|L3|R3|Touchpad|Share","In the phone's camera, stops the gyro so the picture stays still. The stick still moves it."},
+ {"steady_style","Phone: Freeze Style",0,0,1,1,"Hold|Press On / Off","Hold: still while the button is down. Press: once to freeze, once more to go on."},
  {"sideways","Left / Right Motion",0,0,2,1,"Roll + Turn|Roll Only|Turn Only","Roll: dip the left or right grip. Turn: swing the front of the controller left or right. Roll + Turn adds both together."},
  {"roll_strength","Roll Strength",1,0.05f,5,0.05f,nullptr,"How much rolling (dipping a grip) aims left and right."},
  {"turn_strength","Turn Strength",1,0.05f,5,0.05f,nullptr,"How much turning the controller flat aims left and right."},

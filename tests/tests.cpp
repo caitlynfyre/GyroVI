@@ -63,6 +63,18 @@ int main() {
     { Settings c; Motion m; auto r = rest();
       for (int i = 0; i < 300; i++) { r.timestamp_ns += 16'000'000; r.gyro[1] = 1.5 * rad; m.process(r, c, false); }
       check(!m.learned(), "a slow turn while aiming is never drift"); }
+    { Freeze f; check(!f.update(false, true, true) && !f.update(true, true, true) && !f.update(true, false, true) && f.update(true, true, true) && f.update(true, false, true)
+          && !f.update(true, true, true), "freeze: press on, press off, not by a button already down");
+      check(f.update(true, true, false) && !f.update(true, false, false), "freeze: hold"); f.update(true, true, true); check(!f.update(false, false, true) && !f.update(true, false, true), "freeze ends with the camera"); }
+    { // The phone's camera: without LT, at its own speed; LT there is not aiming. 0 turns it off.
+      Settings c; c.set(Vehicle, 0); c.set(Fpp, 3);
+      auto p = purpose(c, true, false, false, true, false, true); check(p.active && !p.aiming && p.speed == 1, "phone without LT");
+      p = purpose(c, true, true, false, true, true, false); check(p.active && !p.aiming && p.speed == 1, "phone with LT, in a vehicle");
+      check(!purpose(c, false, false, false, true, false, false).active && !purpose(c, true, false, true, true, false, false).active, "phone held back");
+      c.set(Phone, 0); check(!purpose(c, true, true, false, true, false, false).active, "phone off");
+      p = purpose(c, true, true, false, false, false, true); check(p.active && p.aiming && p.speed == 3, "aiming as before");
+      check(!purpose(c, true, false, false, false, false, false).active && !purpose(c, true, true, false, false, true, false).active, "no LT, vehicle off"); c.set(Phone, 1); c.set(Mode, 0);
+      check(!purpose(c, true, false, false, true, false, false).active, "gyro off, phone too"); }
     { Settings c; check(mode_active(c, true, true, false) && !mode_active(c, true, false, false) && !mode_active(c, false, true, false) && !mode_active(c, true, true, true), "activation");
       auto path = std::filesystem::temp_directory_path() / L"gyro-aim-test.ini"; c.set(Overall, 3.3f); c.bias = {.5f, -1, 0};
       Settings d; check(c.save(path) && d.load(path) && near(d[Overall], 3.3, 1e-5) && near(d.bias[1], -1, 1e-5), "settings round trip"); std::filesystem::remove(path);
